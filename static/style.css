@@ -1,0 +1,21 @@
+:root{--ink:#1d2b3a;--muted:#5b6b7c;--line:#e3e9f0;--accent:#0f6e6a;--rose:#b83255}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(300px,440px) 1fr;min-height:100vh}
+.stage{padding:48px 40px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:500;margin:0}h1{font-size:2.4rem;line-height:1.1}h2{font-size:1.6rem;margin-bottom:20px}
+p{margin:0}.stage>p,small{color:var(--muted)}
+#orb{--level:0;width:170px;height:170px;border-radius:50%;margin:34px;display:grid;place-items:center;background:#e4f3f1;box-shadow:0 0 0 calc(8px + var(--level)*34px) #f1f9f8;transition:box-shadow .1s}
+#orb span{font:500 4rem Newsreader,serif;color:var(--accent)}#orb.speaking{background:#fbe9ee}#orb.speaking span{color:var(--rose)}
+input{font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:8px;width:100%;max-width:300px}
+.buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+button{font:700 1rem inherit;font-family:inherit;padding:13px 22px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button.help{color:var(--rose);border-color:var(--rose)}
+button:disabled{opacity:.5}:focus-visible{outline:3px solid #7ab8ff;outline-offset:2px}
+.panel{background:#f8fafc;border-left:1px solid var(--line);padding:48px;max-height:100vh;overflow:auto}
+#log,#result{max-width:680px;display:flex;flex-direction:column;gap:12px}.empty{color:var(--muted)}
+.msg{padding:12px 16px;border-radius:16px;background:#fff;border:1px solid var(--line);max-width:85%}
+.msg b{display:block;font-size:.85rem;color:var(--rose)}.msg.Student{align-self:flex-end;background:#e9f5f4}.msg.Student b{color:var(--accent)}
+.area{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}.area h3{margin:0 0 8px;display:flex;justify-content:space-between}
+meter{width:100%;height:10px}#result{margin-top:28px}
+@media(max-width:800px){main{grid-template-columns:1fr}.panel{border-left:0;max-height:none;padding:28px 20px}.stage{padding:28px 20px}}

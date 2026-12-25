@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Practice with Margaret</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<main>
+<section class="stage">
+  <h1>Practice with Margaret</h1>
+  <p>She is 82, has mild memory loss, and would rather not shower today. Take your time.</p>
+  <div id="orb" aria-hidden="true"><span>M</span></div>
+  <p id="status" role="status">Ready when you are.</p>
+  <input id="code" type="password" placeholder="Access code (if you were given one)" aria-label="Access code">
+  <div class="buttons">
+    <button id="start" class="primary">Start conversation</button>
+    <button id="end" hidden>End and get feedback</button>
+    <button id="help" class="help" hidden>I need help</button>
+  </div>
+  <small>Fictional resident. Don’t share real names or personal details. Headphones work best.</small>
+</section>
+<section class="panel">
+  <h2 id="heading">Conversation</h2>
+  <div id="log" aria-live="polite"><p class="empty">Your words and Margaret’s will appear here. Try beginning by saying hello and who you are.</p></div>
+  <div id="result" hidden></div>
+</section>
+</main><script src="/static/app.js"></script></body></html>
