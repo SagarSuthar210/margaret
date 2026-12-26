@@ -45,6 +45,8 @@ function capture() {
     $("orb").style.setProperty("--level", level);
   };
   inCtx.createMediaStreamSource(mic).connect(node);
+  node.connect(inCtx.destination); // silent output; keeps the processor running
+  inCtx.resume(); // in case the browser left the microphone context paused
 }
 
 function play(b64) {
