@@ -1,4 +1,4 @@
-import asyncio, base64, json, os
+import asyncio, base64, json, logging, os
 from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -9,7 +9,6 @@ from google.genai import types
 from pydantic import BaseModel
 import prompts
 
-import logging
 log = logging.getLogger("uvicorn.error")
 
 load_dotenv()
@@ -83,7 +82,7 @@ async def ws_session(ws: WebSocket):
             if result.distressed:
                 distress.set()
         except Exception as e:
-            print("Safety check failed:", e)
+            log.warning("Safety check failed: %r", e)
             await ws.send_json({"type": "warn", "text": "Automatic wellbeing check is unavailable. Use “I need help” if you want to stop."})
 
     def check_student():
@@ -127,6 +126,7 @@ async def ws_session(ws: WebSocket):
                     flush("Margaret")
                     await ws.send_json({"type": "turn"})
 
+    stage = "connecting"
     try:
         client = genai.Client(http_options=types.HttpOptions(api_version="v1beta"))
         config = types.LiveConnectConfig(
@@ -139,6 +139,7 @@ async def ws_session(ws: WebSocket):
             context_window_compression=types.ContextWindowCompressionConfig(sliding_window=types.SlidingWindow()))
         async with client.aio.live.connect(model=LIVE, config=config) as session:
             await ws.send_json({"type": "ready"})
+            stage = "conversation"
             browser = asyncio.create_task(from_browser(session))
             gemini = asyncio.create_task(from_gemini(session))
             alarm = asyncio.create_task(distress.wait())
@@ -152,6 +153,8 @@ async def ws_session(ws: WebSocket):
                 gemini.result()  # surfaces API errors
             action = browser.result() if browser in done else "end"
 
+        log.info("Ended: action=%s distress=%s", action, distress.is_set())
+        stage = "feedback"
         check_student()
         flush("Margaret")
         if checks:
@@ -162,14 +165,17 @@ async def ws_session(ws: WebSocket):
             return await ws.send_json({"type": "error", "text": "No speech was heard, so there is nothing to assess. Check your microphone and try again."})
         result, u = await ask(client, prompts.FEEDBACK.format(transcript="\n".join(turns)), Feedback)
         usage["text_tokens"] += u.total_token_count or 0
-        print("Session usage:", usage)
+        log.info("Session usage: %s", usage)
         await ws.send_json({"type": "feedback", "data": result.model_dump(), "usage": usage})
     except WebSocketDisconnect:
         pass
     except Exception as e:
-        log.exception("Session error")
+        log.exception("Session error during %s", stage)
+        reason = str(e) or type(e).__name__
+        if key := os.getenv("GEMINI_API_KEY"):
+            reason = reason.replace(key, "[key]")
         try:
-            await ws.send_json({"type": "error", "text": "The session stopped. Check the server log for the reason (key, model name or quota)."})
+            await ws.send_json({"type": "error", "text": f"Stopped during {stage}: {reason[:300]}"})
         except Exception:
             pass
     finally:
