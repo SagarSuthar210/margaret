@@ -9,6 +9,9 @@ from google.genai import types
 from pydantic import BaseModel
 import prompts
 
+import logging
+log = logging.getLogger("uvicorn.error")
+
 load_dotenv()
 BASE = Path(__file__).parent
 LIVE = os.getenv("LIVE_MODEL", "gemini-3.8-live")
@@ -164,7 +167,7 @@ async def ws_session(ws: WebSocket):
     except WebSocketDisconnect:
         pass
     except Exception as e:
-        print("Session error:", repr(e))
+        log.exception("Session error")
         try:
             await ws.send_json({"type": "error", "text": "The session stopped. Check the server log for the reason (key, model name or quota)."})
         except Exception:
