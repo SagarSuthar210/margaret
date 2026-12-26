@@ -128,7 +128,7 @@ async def ws_session(ws: WebSocket):
                     await ws.send_json({"type": "turn"})
 
     try:
-        client = genai.Client()
+        client = genai.Client(http_options=types.HttpOptions(api_version="v1beta"))
         config = types.LiveConnectConfig(
             response_modalities=["AUDIO"],
             system_instruction=prompts.MARGARET,
